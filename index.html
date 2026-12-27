@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Наш график">
+  <meta name="theme-color" content="#090b10" id="themeColorMeta">
+  <title>Наш график — ME_0.8.6</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-page: #090b10;
+      --bg-app: #11141d;
+      --surface: #181c28;
+      --surface-elevated: #1f2433;
+      --surface-hover: #262c3f;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-blue-glow: rgba(59, 130, 246, 0.28);
+      --accent-pink: #ec4899;
+      --accent-pink-glow: rgba(236, 72, 153, 0.28);
+      --weekend: #f87171;
+      --money: #34d399;
+      --san: #fbbf24;
+      --shadow-app: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+      --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.2);
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+    }
+
+    body.light {
+      color-scheme: light;
+      --bg-page: #eef2f6;
+      --bg-app: #ffffff;
+      --surface: #f8fafc;
+      --surface-elevated: #ffffff;
+      --surface-hover: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent-blue: #2563eb;
+      --accent-blue-glow: rgba(37, 99, 235, 0.2);
+      --accent-pink: #db2777;
+      --accent-pink-glow: rgba(219, 39, 119, 0.2);
+      --weekend: #e11d48;
+      --money: #059669;
+      --san: #d97706;
+      --shadow-app: 0 20px 40px -15px rgba(15, 23, 42, 0.1);
+      --shadow-card: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
+      -webkit-text-size-adjust: 100%;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    html {
+      overflow-x: hidden;
+      overflow-y: auto;
+      height: auto;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      display: block;
+      padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+      overflow-x: hidden;
+      overflow-y: visible;
+    }
+
+    .app-container {
+      margin: 0 auto;
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 20px 18px 24px;
+      box-shadow: var(--shadow-app);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0; background: var(--bg-app); }
+      .app-container { max-width: 100%; border: none; border-radius: 0; box-shadow: none; padding: 16px 16px 28px; }
+    }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      display: flex; align-items: center; justify-content: center; font-size: 19px;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35); flex-shrink: 0;
+    }
+    h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    h3 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+
+    .theme-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary);
+      border-radius: 999px; min-height: 36px; padding: 7px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .theme-btn:active { transform: scale(0.96); }
+
+    .section-label {
+      display: block; margin-top: 18px; margin-bottom: 8px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);
+    }
+
+    /* ---------- Сотрудники (фиксированные) ---------- */
+
+    .person-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .person-card {
+      position: relative; display: flex; align-items: center; gap: 10px;
+      min-height: 58px; padding: 11px 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      color: var(--text-secondary); cursor: pointer; text-align: left;
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
+                  box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: var(--shadow-card); min-width: 0;
+    }
+    .person-card:active { transform: scale(0.98); }
+
+    .person-avatar {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      background: var(--surface-elevated); border: 1px solid var(--border); flex-shrink: 0;
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+    .person-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .person-title { font-size: 15px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.3s ease; }
+    .person-sub { font-size: 11px; font-weight: 500; color: var(--text-muted); margin-top: 2px; transition: color 0.3s ease; }
+
+    .person-card.active[data-person="1"] {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(59, 130, 246, 0.08));
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 1px var(--accent-blue), 0 8px 20px -6px var(--accent-blue-glow);
+    }
+    .person-card.active[data-person="1"] .person-avatar {
+      background: linear-gradient(135deg, #2563eb, #3b82f6); border-color: transparent; color: #fff;
+    }
+    .person-card.active[data-person="2"] {
+      background: linear-gradient(135deg, rgba(219, 39, 119, 0.18), rgba(236, 72, 153, 0.08));
+      border-color: var(--accent-pink);
+      box-shadow: 0 0 0 1px var(--accent-pink), 0 8px 20px -6px var(--accent-pink-glow);
+    }
+    .person-card.active[data-person="2"] .person-avatar {
+      background: linear-gradient(135deg, #db2777, #ec4899); border-color: transparent; color: #fff;
+    }
+
+    /* ---------- Типы смен ---------- */
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .preset-slot { position: relative; display: flex; min-width: 0; }
+    .preset-slot[hidden] { display: none; }
+
+    .preset-btn {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
+                  box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: var(--shadow-card);
+    }
+    .preset-btn:active { transform: scale(0.97); }
+    .preset-btn.active {
+      background: var(--surface-elevated);
+      border-color: var(--accent-blue);
+      color: var(--text-primary);
+      box-shadow: 0 0 0 1px var(--accent-blue), 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .preset-btn .preset-svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preset-btn .preset-svg svg {
+      width: 100%;
+      height: 100%;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ---------- Поля ввода ---------- */
+
+    input[type="number"], input[type="text"] {
+      width: 100%; min-height: 44px; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      font-size: 16px; font-weight: 500; background: var(--surface); color: var(--text-primary);
+      -webkit-appearance: none; appearance: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
+    }
+    input:focus { outline: none; border-color: var(--accent-blue); background: var(--surface-elevated); box-shadow: 0 0 0 3px var(--accent-blue-glow); }
+
+    /* ---------- Время ---------- */
+
+    .time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; min-width: 0; }
+    .time-field label {
+      display: block; margin-top: 12px; margin-bottom: 6px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);
+    }
+    .hint { font-size: 13px; color: var(--text-secondary); margin-top: 9px; display: flex; align-items: center; gap: 6px; }
+
+    .time-display {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease, transform 0.12s ease;
+      font-variant-numeric: tabular-nums;
+    }
+    .time-display:active { transform: scale(0.985); }
+    .time-display:focus-visible {
+      outline: none;
+      border-color: var(--accent-blue);
+      background: var(--surface-elevated);
+      box-shadow: 0 0 0 3px var(--accent-blue-glow);
+    }
+    .time-display .time-icon { font-size: 14px; opacity: 0.7; flex-shrink: 0; }
+
+    .time-picker-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1100;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .time-picker-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .time-picker-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.45);
+      transform: translateY(24px);
+      transition: transform 0.22s ease, background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .time-picker-backdrop.open .time-picker-sheet { transform: translateY(0); }
+
+    .time-picker-handle {
+      width: 40px; height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 0 auto 12px;
+    }
+
+    .time-picker-title {
+      font-size: 14px; font-weight: 700;
+      color: var(--text-primary);
+      margin: 0 0 10px;
+      text-align: center;
+    }
+
+    .time-picker-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .time-picker-col {
+      position: relative;
+      height: 176px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .time-picker-col::-webkit-scrollbar { display: none; }
+
+    .time-picker-col::before,
+    .time-picker-col::after {
+      content: '';
+      position: sticky;
+      left: 0; right: 0;
+      display: block;
+      height: 70px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .time-picker-col::before { top: 0; background: linear-gradient(var(--surface), transparent); }
+    .time-picker-col::after { bottom: 0; background: linear-gradient(transparent, var(--surface)); }
+
+    .time-picker-item {
+      height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 600;
+      color: var(--text-secondary);
+      scroll-snap-align: center;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+      font-variant-numeric: tabular-nums;
+    }
+    .time-picker-item:hover { color: var(--text-primary); }
+    .time-picker-item.selected {
+      color: var(--accent-blue);
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .time-picker-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .time-picker-btn {
+      min-height: 44px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-size: 14px; font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .time-picker-btn:active { transform: scale(0.97); }
+    .time-picker-btn.primary {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    /* ---------- Календарь ---------- */
+
+    .calendar-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 12px; box-shadow: var(--shadow-card); min-width: 0;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .cal-header-actions { display: flex; align-items: center; gap: 6px; }
+    .cal-title { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+    .cal-nav {
+      background: var(--surface-elevated); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); width: 44px; height: 40px; font-size: 20px; line-height: 1;
+      cursor: pointer; color: var(--text-primary); display: flex; align-items: center; justify-content: center;
+      transition: all 0.18s ease;
+    }
+    .cal-nav:active { transform: scale(0.93); background: var(--surface-hover); }
+
+    .cal-today-btn {
+      background: var(--surface-elevated); border: 1px solid var(--border);
+      color: var(--text-secondary); border-radius: 999px; min-height: 30px;
+      padding: 4px 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+      cursor: pointer; white-space: nowrap; transition: all 0.18s ease;
+    }
+    .cal-today-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); color: var(--text-primary); }
+    .cal-today-btn:active { transform: scale(0.94); border-color: var(--accent-blue); color: var(--text-primary); }
+    .cal-today-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-blue-glow); }
+    .cal-today-btn.current {
+      border-color: var(--accent-blue);
+      color: var(--text-primary);
+      background: var(--surface-elevated);
+      box-shadow: 0 0 0 1px var(--accent-blue);
+    }
+    .cal-today-btn[hidden] { display: none; }
+
+    .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1vw, 5px); text-align: center; }
+    .cal-weekdays div { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); padding-bottom: 6px; }
+    .cal-weekdays div:nth-child(6), .cal-weekdays div:nth-child(7) { color: var(--weekend); }
+
+    .cal-grid {
+      transition: opacity 0.16s ease, transform 0.18s ease;
+      will-change: transform, opacity;
+    }
+    .cal-grid.slide-left { animation: calSlideLeft 0.22s ease; }
+    .cal-grid.slide-right { animation: calSlideRight 0.22s ease; }
+
+    @keyframes calSlideLeft {
+      0% { opacity: 0; transform: translateX(18px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes calSlideRight {
+      0% { opacity: 0; transform: translateX(-18px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    .cal-day {
+      position: relative;
+      height: clamp(40px, 11vw, 46px); width: 100%; min-width: 0;
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--surface-elevated); font-size: 15px; font-weight: 600; color: var(--text-primary);
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0 0 2px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.3s ease, box-shadow 0.18s ease;
+    }
+    .cal-day:active:not(.empty) { transform: scale(0.92); }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.weekend { color: var(--weekend); }
+
+    .cal-day.today {
+      box-shadow: inset 0 0 0 2px #60a5fa, 0 0 0 2px rgba(96, 165, 250, 0.25);
+      background: rgba(59, 130, 246, 0.1);
+    }
+    .cal-day.current-week:not(.today):not(.empty) {
+      box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.45);
+    }
+    .cal-day.current-week.weekend:not(.today):not(.empty) {
+      box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.45);
+    }
+
+    /* ---- Синяя палитра: Иван ---- */
+    .cal-day.p1-day   { background: linear-gradient(145deg, #2563eb, #3b82f6) !important; border-color: transparent !important; color: #fff !important; }
+    .cal-day.p1-night { background: linear-gradient(145deg, #1e3a8a, #3730a3) !important; border-color: transparent !important; color: #fff !important; }
+    .cal-day.p1-full  { background: linear-gradient(145deg, #1d4ed8, #6366f1) !important; border-color: transparent !important; color: #fff !important; }
+    .cal-day.p1-san   { background: linear-gradient(145deg, #0ea5e9, #38bdf8) !important; border-color: transparent !important; color: #fff !important; }
+
+    /* ---- Розовая палитра: Ксения ---- */
+    .cal-day.p2-day   { background: linear-gradient(145deg, #db2777, #ec4899) !important; border-color: transparent !important; color: #fff !important; }
+    .cal-day.p2-night { background: linear-gradient(145deg, #831843, #be185d) !important; border-color: transparent !important; color: #fff !important; }
+    .cal-day.p2-full  { background: linear-gradient(145deg, #a21caf, #e879f9) !important; border-color: transparent !important; color: #fff !important; }
+
+    .cal-day.both-shifts {
+      background: linear-gradient(135deg, var(--c1) 49%, rgba(255,255,255,0.35) 50%, var(--c2) 51%) !important;
+      border-color: transparent !important; color: #fff !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    .cal-dots { display: flex; gap: 3px; margin-top: 2px; height: 5px; justify-content: center; }
+    .dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); }
+
+    .cal-day.pop { animation: calPop 0.22s ease; }
+    @keyframes calPop {
+      0% { transform: scale(0.9); }
+      60% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    .cal-dots.pop .dot { animation: dotPop 0.22s ease; }
+    @keyframes dotPop {
+      0% { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ---------- Тултип на дне ---------- */
+
+    .day-tooltip {
+      position: fixed;
+      z-index: 1200;
+      max-width: 260px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 12px;
+      line-height: 1.45;
+      box-shadow: var(--shadow-app);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .day-tooltip.open { opacity: 1; transform: translateY(0); }
+    .day-tooltip .tt-row { display: flex; justify-content: space-between; gap: 12px; }
+    .day-tooltip .tt-name { font-weight: 700; }
+    .day-tooltip .tt-type { color: var(--text-secondary); }
+    .day-tooltip .tt-time { color: var(--accent-blue); font-weight: 600; }
+    .day-tooltip .tt-sep { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* ---------- Экспорт ---------- */
+
+    .main-btn {
+      width: 100%; min-height: 48px; padding: 14px 16px; margin-top: 20px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6); color: #ffffff; border: none;
+      border-radius: var(--radius-md); font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+      cursor: pointer; box-shadow: 0 8px 20px -4px var(--accent-blue-glow);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    .main-btn:active { transform: scale(0.98); }
+
+    .person-export-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; min-width: 0; }
+    .sub-export-btn {
+      min-height: 44px; padding: 10px; background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-primary); border-radius: var(--radius-md); font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.18s ease; min-width: 0;
+    }
+    .sub-export-btn:active { transform: scale(0.97); background: var(--surface-hover); }
+
+    /* ---------- История / статистика ---------- */
+
+    .history { margin-top: 26px; border-top: 1px solid var(--border); padding-top: 20px; }
+    .history-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .clear-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-secondary); font-size: 12px; font-weight: 600; letter-spacing: -0.01em;
+      cursor: pointer; min-height: 36px; padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+      box-shadow: var(--shadow-card);
+      transition: color 0.15s ease, background-color 0.3s ease, border-color 0.3s ease, transform 0.12s ease;
+    }
+    .clear-btn .clear-icon { font-size: 13px; line-height: 1; opacity: 0.85; }
+    .clear-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); color: var(--text-primary); }
+    .clear-btn:active {
+      transform: scale(0.96); color: var(--weekend);
+      border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.12);
+    }
+    .clear-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-blue-glow); }
+
+    .rates-details {
+      margin-top: 12px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px 13px;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .rates-summary {
+      font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer;
+      user-select: none; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 24px;
+    }
+    .rates-summary::-webkit-details-marker { display: none; }
+    .rates-summary::after { content: '▾'; font-size: 13px; opacity: 0.7; }
+    details[open] .rates-summary::after { content: '▴'; }
+
+    .rates-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .rate-field label { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .rate-field input { min-height: 40px; padding: 7px 9px; font-size: 16px; background: var(--bg-app); }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; min-width: 0; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 12px 14px; position: relative; overflow: hidden; box-shadow: var(--shadow-card);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .stat-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent-blue); }
+    .stat-card.p2::before { background: var(--accent-pink); }
+    .stat-name { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+    .stat-val { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-top: 4px; }
+    .stat-pay { font-size: 15px; font-weight: 700; color: var(--money); margin-top: 4px; }
+    .stat-san { font-size: 11px; font-weight: 600; color: var(--san); margin-top: 4px; }
+
+    .history-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .history-empty {
+      font-size: 13px; color: var(--text-muted); text-align: center; padding: 18px 12px;
+      background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius-md);
+    }
+    .history-item {
+      background: var(--surface); border: 1px solid var(--border); padding: 11px 13px;
+      border-radius: var(--radius-md); border-left: 4px solid #3b82f6; font-size: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; min-width: 0;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .history-item.p1-day { border-left-color: #3b82f6; }
+    .history-item.p1-night { border-left-color: #3730a3; }
+    .history-item.p1-full { border-left-color: #6366f1; }
+    .history-item.p1-san { border-left-color: #0ea5e9; }
+    .history-item.p2-day { border-left-color: #ec4899; }
+    .history-item.p2-night { border-left-color: #be185d; }
+    .history-item.p2-full { border-left-color: #e879f9; }
+
+    .history-title { font-weight: 600; color: var(--text-primary); }
+    .history-meta { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+    .history-actions { display: flex; align-items: center; gap: 8px; }
+    .reopen-link {
+      font-size: 12px; color: #60a5fa; background: rgba(59, 130, 246, 0.14);
+      padding: 7px 11px; border-radius: 999px; text-decoration: none; white-space: nowrap; font-weight: 600;
+    }
+    .del-item-btn {
+      background: transparent; border: none; color: var(--text-muted); font-size: 15px;
+      width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; border-radius: 8px;
+    }
+    .del-item-btn:active { color: var(--weekend); background: rgba(248, 113, 113, 0.14); }
+
+    /* ---------- Модальные окна ---------- */
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      background: var(--bg-app); border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+      padding: 18px; width: 100%; max-width: 360px; box-shadow: var(--shadow-app);
+      transform: translateY(8px); transition: transform 0.2s ease, background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .modal-backdrop.open .modal { transform: translateY(0); }
+    .modal h4 { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; }
+    .modal-btn {
+      min-height: 40px; padding: 8px 16px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text-primary);
+    }
+    .modal-btn.primary { background: linear-gradient(135deg, #2563eb, #3b82f6); border-color: transparent; color: #fff; }
+    .modal-btn:active { transform: scale(0.97); }
+
+    .app-footer {
+      margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border);
+      text-align: center; font-size: 11px; font-weight: 500; letter-spacing: 0.02em;
+      color: var(--text-muted); user-select: none; line-height: 1.6;
+    }
+    .app-footer a { color: var(--accent-blue); text-decoration: none; }
+    .app-footer a:hover { text-decoration: underline; }
+
+    .brand h2 { min-width: 0; font-size: clamp(17px, 4.6vw, 20px); }
+    .history-title, .history-meta { overflow-wrap: anywhere; }
+    button, input, summary { touch-action: manipulation; }
+
+    @media (max-width: 380px) {
+      .app-container { padding-left: 12px; padding-right: 12px; }
+      .brand-icon { width: 34px; height: 34px; flex: 0 0 34px; }
+      .brand h2 { font-size: 17px; }
+      .theme-btn { padding: 6px 9px; font-size: 12px; }
+      .person-grid { gap: 7px; }
+      .person-card { gap: 6px; padding: 9px 7px; }
+      .person-avatar { width: 31px; height: 31px; flex: 0 0 31px; }
+      .person-title { font-size: 14px; }
+      .preset-btn { font-size: 13px; padding: 9px 8px; }
+      .calendar-box { padding: 9px; }
+      .cal-weekdays div { font-size: 10px; }
+      .cal-day { font-size: 14px; }
+      .main-btn { font-size: 14px; padding-left: 10px; padding-right: 10px; }
+      .sub-export-btn { font-size: 12px; padding: 8px 5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container" id="appContainer">
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">📅</div>
+        <h2>Наш график</h2>
+      </div>
+      <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌓 Авто</button>
+    </div>
+
+    <span class="section-label">Сотрудник</span>
+    <div class="person-grid" id="personGrid">
+      <div class="person-card active" data-person="1" role="button" tabindex="0" onclick="selectPerson(1)" id="personCard1">
+        <div class="person-avatar" id="personAvatar1">👨‍⚕️</div>
+        <div class="person-info">
+          <div class="person-title">Иван</div>
+          <div class="person-sub">Смены с 09:00</div>
+        </div>
+      </div>
+
+      <div class="person-card" data-person="2" role="button" tabindex="0" onclick="selectPerson(2)" id="personCard2">
+        <div class="person-avatar" id="personAvatar2">👩‍⚕️</div>
+        <div class="person-info">
+          <div class="person-title">Ксения</div>
+          <div class="person-sub">Смены с 08:00</div>
+        </div>
+      </div>
+    </div>
+
+    <span class="section-label">Тип смены</span>
+    <div class="preset-grid" id="presetGrid">
+      <div class="preset-slot" data-type="day">
+        <button type="button" class="preset-btn active" data-type="day" onclick="applyPreset('day')">
+          <span class="preset-svg" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          </span>
+          <span>Дневная</span>
+        </button>
+      </div>
+
+      <div class="preset-slot" data-type="night">
+        <button type="button" class="preset-btn" data-type="night" onclick="applyPreset('night')">
+          <span class="preset-svg" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+          <span>Ночная</span>
+        </button>
+      </div>
+
+      <div class="preset-slot" data-type="full">
+        <button type="button" class="preset-btn" data-type="full" onclick="applyPreset('full')">
+          <span class="preset-svg" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+          </span>
+          <span>Суточная</span>
+        </button>
+      </div>
+
+      <div class="preset-slot" data-type="san" id="sanPresetSlot">
+        <button type="button" class="preset-btn" id="sanPresetBtn" data-type="san" onclick="applyPreset('san')">
+          <span class="preset-svg" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2l3 6h6l-4.5 3.5L18 18l-6-3-6 3 1.5-6.5L3 8h6z"/></svg>
+          </span>
+          <span>Сан. авиация</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="time-row">
+      <div class="time-field">
+        <label>Начало</label>
+        <button type="button" class="time-display" id="startTimeBtn" onclick="openTimePicker('start')">
+          <span id="startTimeLabel">09:00</span>
+          <span class="time-icon" aria-hidden="true">🕒</span>
+        </button>
+      </div>
+      <div class="time-field">
+        <label>Конец</label>
+        <button type="button" class="time-display" id="endTimeBtn" onclick="openTimePicker('end')">
+          <span id="endTimeLabel">21:00</span>
+          <span class="time-icon" aria-hidden="true">🕒</span>
+        </button>
+      </div>
+    </div>
+    <div class="hint" id="durationHint">⏱ Длительность: 12 ч (в пределах одних суток)</div>
+
+    <span class="section-label">Календарь смен</span>
+    <div class="calendar-box" id="calendarBox">
+      <div class="cal-header">
+        <button type="button" class="cal-nav" onclick="changeMonth(-1)">‹</button>
+        <div class="cal-title" id="calMonthTitle"></div>
+        <div class="cal-header-actions">
+          <button type="button" class="cal-today-btn" id="calTodayBtn" onclick="goToToday()">Сегодня</button>
+          <button type="button" class="cal-nav" onclick="changeMonth(1)">›</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <noscript><p style="margin:10px 2px 2px;color:var(--text-secondary);font-size:13px;line-height:1.45">Для работы календаря и кнопок откройте этот файл в полноценном браузере. Встроенный просмотрщик iPhone показывает только статичную страницу и отключает сценарии.</p></noscript>
+    </div>
+
+    <button type="button" class="main-btn" id="exportBtn" onclick="exportMonthToGoogle()">Добавить весь месяц в Календарь (.ics)</button>
+    <div class="person-export-row">
+      <button type="button" class="sub-export-btn" id="exportP1Btn" onclick="exportPersonMonth(1)">👨‍⚕️ Иван (.ics)</button>
+      <button type="button" class="sub-export-btn" id="exportP2Btn" onclick="exportPersonMonth(2)">👩‍⚕️ Ксения (.ics)</button>
+    </div>
+
+    <div class="history">
+      <div class="history-header">
+        <h3>Сводка и история</h3>
+        <button type="button" class="clear-btn" onclick="clearHistory()" title="Удалить все смены за этот месяц">
+          <span class="clear-icon" aria-hidden="true">🗑</span>
+          <span>Очистить месяц</span>
+        </button>
+      </div>
+
+      <details class="rates-details">
+        <summary class="rates-summary">⚙️ Настроить ставки (BYN)</summary>
+        <div class="rates-grid">
+          <div class="rate-field">
+            <label for="rateP1" id="rateLabelP1">Иван (12ч)</label>
+            <input type="number" inputmode="decimal" id="rateP1" value="190" min="0" step="1" oninput="updateRates()">
+          </div>
+          <div class="rate-field">
+            <label for="rateP2" id="rateLabelP2">Ксения (12ч)</label>
+            <input type="number" inputmode="decimal" id="rateP2" value="190" min="0" step="1" oninput="updateRates()">
+          </div>
+          <div class="rate-field">
+            <label for="rateSan">Сан. авиация</label>
+            <input type="number" inputmode="decimal" id="rateSan" value="10" min="0" step="1" oninput="updateRates()">
+          </div>
+        </div>
+      </details>
+
+      <div class="stats-grid" id="monthStats"></div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <div class="app-footer">
+      О версии · <strong>ME_0.8.6</strong> · 2026-12-27<br>
+      Создатель: <strong>navip49</strong> · <a href="mailto:navip49@gmail.com">navip49@gmail.com</a>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <h4 id="confirmModalTitle">Подтвердите действие</h4>
+      <p id="confirmModalText" style="margin:0 0 4px;font-size:14px;color:var(--text-secondary);line-height:1.45"></p>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn" onclick="closeConfirmModal()">Отмена</button>
+        <button type="button" class="modal-btn primary" id="confirmModalOk">ОК</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="time-picker-backdrop" id="timePickerBackdrop">
+    <div class="time-picker-sheet" role="dialog" aria-modal="true" aria-labelledby="timePickerTitle">
+      <div class="time-picker-handle"></div>
+      <h4 class="time-picker-title" id="timePickerTitle">Время</h4>
+      <div class="time-picker-columns">
+        <div class="time-picker-col" id="timePickerHours"></div>
+        <div class="time-picker-col" id="timePickerMinutes"></div>
+      </div>
+      <div class="time-picker-actions">
+        <button type="button" class="time-picker-btn" onclick="closeTimePicker()">Отмена</button>
+        <button type="button" class="time-picker-btn primary" onclick="confirmTimePicker()">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-tooltip" id="dayTooltip" role="tooltip"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      history: 'shiftHistoryME',
+      rates: 'shiftRatesME',
+      theme: 'shiftThemeME',
+      customTimes: 'shiftCustomTimesME'
+    };
+
+    const MONTHS_RU = [
+      'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+      'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+    ];
+
+    // Синяя палитра для Ивана (id=1), розовая для Ксении (id=2).
+    const SHIFT_COLORS = {
+      '1-day': '#3b82f6',
+      '1-night': '#3730a3',
+      '1-full': '#6366f1',
+      '1-san': '#0ea5e9',
+      '2-day': '#ec4899',
+      '2-night': '#be185d',
+      '2-full': '#e879f9'
+    };
+
+    const PEOPLE = {
+      1: { name: 'Иван' },
+      2: { name: 'Ксения' }
+    };
+
+    // У Ивана 4 типа смен, у Ксении — 3.
+    const PRESETS_BY_PERSON = {
+      1: {
+        day: { label: 'Дневная смена', start: '09:00', end: '21:00', is24h: false },
+        night: { label: 'Ночная смена', start: '21:00', end: '09:00', is24h: false },
+        full: { label: 'Суточная смена', start: '09:00', end: '09:00', is24h: true },
+        san: { label: 'Сан. авиация', start: '08:00', end: '08:00', is24h: true }
+      },
+      2: {
+        day: { label: 'Дневная смена', start: '08:00', end: '20:00', is24h: false },
+        night: { label: 'Ночная смена', start: '20:00', end: '08:00', is24h: false },
+        full: { label: 'Суточная смена', start: '08:00', end: '08:00', is24h: true }
+      }
+    };
+
+    function getNow() { return new Date(); }
+
+    const initNow = getNow();
+    const state = {
+      currentPerson: 1,
+      currentPreset: 'day',
+      selectedYear: initNow.getFullYear(),
+      selectedMonth: initNow.getMonth(),
+      selectedDay: initNow.getDate(),
+      viewYear: initNow.getFullYear(),
+      viewMonth: initNow.getMonth(),
+      rates: { p1: 190, p2: 190, san: 10 }
+    };
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    const EXPORT_OPEN_DELAY_MS = 700;
+
+    const pad2 = (n) => (n < 10 ? '0' + n : String(n));
+    const makeDateStr = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
+    const getMonthPrefix = (y, m) => `${y}-${pad2(m + 1)}-`;
+    const formatHours = (mins) => Math.round((mins / 60) * 10) / 10;
+
+    /* ---------- Storage ---------- */
+
+    function readStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    function getHistory() {
+      const data = readStorage(STORAGE_KEYS.history, []);
+      return Array.isArray(data) ? data : [];
+    }
+
+    function saveHistory(list) {
+      writeStorage(STORAGE_KEYS.history, list);
+    }
+
+    function getMonthShifts(year = state.viewYear, month = state.viewMonth) {
+      const prefix = getMonthPrefix(year, month);
+      return getHistory().filter((item) => item && item.date && item.date.startsWith(prefix));
+    }
+
+    /* ---------- Presets / custom times ---------- */
+
+    function getPresetConfig(personId, type) {
+      const personPresets = PRESETS_BY_PERSON[personId] || PRESETS_BY_PERSON[1];
+      return personPresets[type] || personPresets.day;
+    }
+
+    function getPersonPresetTypes(personId) {
+      const personPresets = PRESETS_BY_PERSON[personId] || PRESETS_BY_PERSON[1];
+      return Object.keys(personPresets);
+    }
+
+    function getCustomTimes() {
+      const data = readStorage(STORAGE_KEYS.customTimes, {});
+      return data && typeof data === 'object' ? data : {};
+    }
+
+    function saveCustomTimes(map) {
+      writeStorage(STORAGE_KEYS.customTimes, map);
+    }
+
+    function getCustomTimeKey(personId, presetType) {
+      return `${personId}-${presetType}`;
+    }
+
+    function getEffectiveTimes(personId, presetType) {
+      const preset = getPresetConfig(personId, presetType);
+      const custom = getCustomTimes();
+      const entry = custom[getCustomTimeKey(personId, presetType)];
+      if (entry && typeof entry.start === 'string' && typeof entry.end === 'string') {
+        return { start: entry.start, end: entry.end };
+      }
+      return { start: preset.start, end: preset.end };
+    }
+
+    function rememberCustomTimes(personId, presetType, start, end) {
+      const preset = getPresetConfig(personId, presetType);
+      if (start === preset.start && end === preset.end) {
+        const map = getCustomTimes();
+        const key = getCustomTimeKey(personId, presetType);
+        if (map[key]) {
+          delete map[key];
+          saveCustomTimes(map);
+        }
+        return;
+      }
+      const map = getCustomTimes();
+      map[getCustomTimeKey(personId, presetType)] = { start, end };
+      saveCustomTimes(map);
+    }
+
+    function getAutoShiftTitle(personId, presetType) {
+      const preset = getPresetConfig(personId, presetType);
+      return `${PEOPLE[personId].name} — ${preset.label}`;
+    }
+
+    /* ---------- Time math ---------- */
+
+    function parseTimeToMinutes(str) {
+      const parts = (str || '').split(':');
+      return parts.length < 2 ? 0 : Number(parts[0]) * 60 + Number(parts[1]);
+    }
+
+    function formatGoogleDateLocal(date) {
+      return (
+        date.getFullYear() +
+        pad2(date.getMonth() + 1) +
+        pad2(date.getDate()) +
+        'T' +
+        pad2(date.getHours()) +
+        pad2(date.getMinutes()) +
+        '00'
+      );
+    }
+
+    function computeShiftIntervalForDate(y, m, d, startStr, endStr, presetType) {
+      const sMin = parseTimeToMinutes(startStr || '08:00');
+      const eMin = parseTimeToMinutes(endStr || '20:00');
+      const startDate = new Date(y, m, d, Math.floor(sMin / 60), sMin % 60, 0);
+      let dur = eMin - sMin;
+      let mode = 'same-day';
+
+      if ((presetType === 'full' || presetType === 'san') && sMin === eMin) {
+        dur = 1440;
+        mode = '24h';
+      } else if (dur <= 0) {
+        dur += 1440;
+        mode = 'overnight';
+      }
+
+      return { startDate, endDate: new Date(startDate.getTime() + dur * 60000), durationMin: dur, mode };
+    }
+
+    /* ---------- Время: хелперы и пикер ---------- */
+
+    function padTime(n) { return n < 10 ? '0' + n : String(n); }
+
+    function getStartTimeValue() {
+      return document.getElementById('startTimeLabel').textContent || '09:00';
+    }
+    function getEndTimeValue() {
+      return document.getElementById('endTimeLabel').textContent || '21:00';
+    }
+    function setStartTimeValue(v) {
+      document.getElementById('startTimeLabel').textContent = v;
+    }
+    function setEndTimeValue(v) {
+      document.getElementById('endTimeLabel').textContent = v;
+    }
+
+    function computeCurrentShiftInterval() {
+      const y = state.viewYear;
+      const m = state.viewMonth;
+      const d = Math.min(state.selectedDay, new Date(y, m + 1, 0).getDate());
+      return computeShiftIntervalForDate(
+        y, m, d,
+        getStartTimeValue() || '08:00',
+        getEndTimeValue() || '20:00',
+        state.currentPreset
+      );
+    }
+
+    let timePickerTarget = 'start';
+    let timePickerHour = 9;
+    let timePickerMinute = 0;
+
+    function renderTimePickerColumns() {
+      const hoursEl = document.getElementById('timePickerHours');
+      const minutesEl = document.getElementById('timePickerMinutes');
+
+      hoursEl.innerHTML = '';
+      for (let h = 0; h < 24; h++) {
+        const item = document.createElement('div');
+        item.className = 'time-picker-item' + (h === timePickerHour ? ' selected' : '');
+        item.textContent = padTime(h);
+        item.dataset.value = String(h);
+        item.addEventListener('click', () => {
+          timePickerHour = h;
+          renderTimePickerColumns();
+          scrollToSelected(hoursEl, h);
+        });
+        hoursEl.appendChild(item);
+      }
+
+      minutesEl.innerHTML = '';
+      for (let m = 0; m < 60; m += 5) {
+        const item = document.createElement('div');
+        item.className = 'time-picker-item' + (m === timePickerMinute ? ' selected' : '');
+        item.textContent = padTime(m);
+        item.dataset.value = String(m);
+        item.addEventListener('click', () => {
+          timePickerMinute = m;
+          renderTimePickerColumns();
+          scrollToSelected(minutesEl, Math.round(m / 5));
+        });
+        minutesEl.appendChild(item);
+      }
+
+      requestAnimationFrame(() => {
+        scrollToSelected(hoursEl, timePickerHour);
+        scrollToSelected(minutesEl, Math.round(timePickerMinute / 5));
+      });
+    }
+
+    function scrollToSelected(container, index) {
+      const item = container.querySelectorAll('.time-picker-item')[index];
+      if (!item) return;
+      const target = item.offsetTop - container.clientHeight / 2 + item.clientHeight / 2;
+      container.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+    }
+
+    function openTimePicker(target) {
+      timePickerTarget = target;
+      const raw = target === 'start' ? getStartTimeValue() : getEndTimeValue();
+      const [h, m] = (raw || '09:00').split(':').map(Number);
+      timePickerHour = Number.isFinite(h) ? h : 9;
+      timePickerMinute = Number.isFinite(m) ? Math.round(m / 5) * 5 % 60 : 0;
+      document.getElementById('timePickerTitle').textContent = target === 'start' ? 'Начало смены' : 'Конец смены';
+      renderTimePickerColumns();
+      document.getElementById('timePickerBackdrop').classList.add('open');
+    }
+
+    function closeTimePicker() {
+      document.getElementById('timePickerBackdrop').classList.remove('open');
+    }
+
+    function confirmTimePicker() {
+      const value = `${padTime(timePickerHour)}:${padTime(timePickerMinute)}`;
+      if (timePickerTarget === 'start') setStartTimeValue(value);
+      else setEndTimeValue(value);
+      closeTimePicker();
+      onTimeInput();
+    }
+
+    document.getElementById('timePickerBackdrop').addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'timePickerBackdrop') closeTimePicker();
+    });
+
+    /* ---------- Modals ---------- */
+
+    let confirmCallback = null;
+
+    function openConfirmModal(text, onOk) {
+      confirmCallback = onOk;
+      document.getElementById('confirmModalText').textContent = text;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      confirmCallback = null;
+      document.getElementById('confirmModal').classList.remove('open');
+    }
+
+    document.getElementById('confirmModalOk').addEventListener('click', () => {
+      const cb = confirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+          if (backdrop.id === 'confirmModal') closeConfirmModal();
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('confirmModal').classList.contains('open')) closeConfirmModal();
+        if (document.getElementById('timePickerBackdrop').classList.contains('open')) closeTimePicker();
+      }
+    });
+
+    /* ---------- Rates ---------- */
+
+    function loadRates() {
+      const saved = readStorage(STORAGE_KEYS.rates, null);
+      if (saved) {
+        if (typeof saved.p1 === 'number') state.rates.p1 = saved.p1;
+        if (typeof saved.p2 === 'number') state.rates.p2 = saved.p2;
+        if (typeof saved.san === 'number') state.rates.san = saved.san;
+      }
+      document.getElementById('rateP1').value = state.rates.p1;
+      document.getElementById('rateP2').value = state.rates.p2;
+      document.getElementById('rateSan').value = state.rates.san;
+    }
+
+    function updateRates() {
+      const v1 = parseFloat(document.getElementById('rateP1').value);
+      const v2 = parseFloat(document.getElementById('rateP2').value);
+      const vSan = parseFloat(document.getElementById('rateSan').value);
+      state.rates.p1 = Number.isNaN(v1) ? 0 : v1;
+      state.rates.p2 = Number.isNaN(v2) ? 0 : v2;
+      state.rates.san = Number.isNaN(vSan) ? 0 : vSan;
+      writeStorage(STORAGE_KEYS.rates, state.rates);
+      renderHistory();
+    }
+
+    /* ---------- People & presets ---------- */
+
+    function selectPerson(id) {
+      state.currentPerson = id === 2 ? 2 : 1;
+      document.querySelectorAll('.person-card').forEach((card) => {
+        card.classList.toggle('active', Number(card.dataset.person) === state.currentPerson);
+      });
+
+      // У Ксении нет сан. авиации.
+      const sanSlot = document.getElementById('sanPresetSlot');
+      const isIvan = state.currentPerson === 1;
+      if (sanSlot) sanSlot.hidden = !isIvan;
+
+      // Если у Ксении был выбран san — сбрасываем на day.
+      if (!isIvan && state.currentPreset === 'san') {
+        state.currentPreset = 'day';
+      }
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.type === state.currentPreset);
+      });
+
+      const times = getEffectiveTimes(state.currentPerson, state.currentPreset);
+      setStartTimeValue(times.start);
+      setEndTimeValue(times.end);
+      updateDurationHint();
+      renderCalendar();
+    }
+
+    function applyPreset(type) {
+      const allowed = getPersonPresetTypes(state.currentPerson);
+      if (!allowed.includes(type)) {
+        type = 'day';
+      }
+      state.currentPreset = type;
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.type === type);
+      });
+      const times = getEffectiveTimes(state.currentPerson, type);
+      setStartTimeValue(times.start);
+      setEndTimeValue(times.end);
+      updateDurationHint();
+    }
+
+    function onTimeInput() {
+      const start = getStartTimeValue() || '00:00';
+      const end = getEndTimeValue() || '00:00';
+      rememberCustomTimes(state.currentPerson, state.currentPreset, start, end);
+      updateDurationHint();
+    }
+
+    function updateDurationHint() {
+      const info = computeCurrentShiftInterval();
+      const hours = formatHours(info.durationMin);
+      const suffix =
+        info.mode === '24h'
+          ? '(суточная смена, до следующего дня)'
+          : info.mode === 'overnight'
+          ? '(с переходом на следующие сутки)'
+          : '(в пределах одних суток)';
+      document.getElementById('durationHint').textContent = `⏱ Длительность: ${hours} ч ${suffix}`;
+    }
+
+    /* ---------- Calendar ---------- */
+
+    function buildSingleGoogleUrl(title, startDate, endDate) {
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: title,
+        dates: `${formatGoogleDateLocal(startDate)}/${formatGoogleDateLocal(endDate)}`,
+        ctz: 'Europe/Minsk'
+      });
+      return ['https://', 'calendar.', 'google.com', '/calendar/render?'].join('') + params.toString();
+    }
+
+    function toggleDayShift(y, m, d) {
+      state.selectedYear = y;
+      state.selectedMonth = m;
+      state.selectedDay = d;
+
+      const dateStr = makeDateStr(y, m, d);
+      const history = getHistory();
+      const pid = state.currentPerson;
+
+      const sameTypeIdx = history.findIndex(
+        (item) =>
+          item &&
+          item.date === dateStr &&
+          (item.personId || 1) === pid &&
+          (item.preset || 'day') === state.currentPreset
+      );
+
+      let changedPreset = null;
+
+      if (sameTypeIdx !== -1) {
+        history.splice(sameTypeIdx, 1);
+      } else {
+        const personName = PEOPLE[pid].name;
+        const title = getAutoShiftTitle(pid, state.currentPreset);
+        const startTime = getStartTimeValue() || '08:00';
+        const endTime = getEndTimeValue() || '20:00';
+        const interval = computeShiftIntervalForDate(y, m, d, startTime, endTime, state.currentPreset);
+
+        history.push({
+          personId: pid,
+          personName,
+          preset: state.currentPreset,
+          title,
+          date: dateStr,
+          startTime,
+          endTime,
+          url: buildSingleGoogleUrl(title, interval.startDate, interval.endDate)
+        });
+        changedPreset = state.currentPreset;
+      }
+
+      history.sort((a, b) => a.date.localeCompare(b.date) || (a.personId || 1) - (b.personId || 1));
+      saveHistory(history);
+      renderCalendar();
+      renderHistory();
+      updateDurationHint();
+
+      if (changedPreset) {
+        const cell = document.querySelector(`.cal-day[data-date="${dateStr}"]`);
+        if (cell) {
+          cell.classList.remove('pop');
+          void cell.offsetWidth;
+          cell.classList.add('pop');
+          const dots = cell.querySelector('.cal-dots');
+          if (dots) {
+            dots.classList.remove('pop');
+            void dots.offsetWidth;
+            dots.classList.add('pop');
+          }
+        }
+      }
+    }
+
+    function deleteHistoryItem(dateStr, personId) {
+      const updated = getHistory().filter(
+        (item) => !(item && item.date === dateStr && (item.personId || 1) === personId)
+      );
+      saveHistory(updated);
+      renderCalendar();
+      renderHistory();
+    }
+
+    function clearHistory() {
+      const monthShifts = getMonthShifts();
+      if (!monthShifts.length) return;
+      openConfirmModal(
+        `Удалить все смены за ${MONTHS_RU[state.viewMonth]} ${state.viewYear}? Это действие нельзя отменить.`,
+        () => {
+          const prefix = getMonthPrefix(state.viewYear, state.viewMonth);
+          const remaining = getHistory().filter((item) => !(item && item.date && item.date.startsWith(prefix)));
+          saveHistory(remaining);
+          renderCalendar();
+          renderHistory();
+        }
+      );
+    }
+
+    function changeMonth(delta, animateDir) {
+      state.viewMonth += delta;
+      if (state.viewMonth < 0) {
+        state.viewMonth = 11;
+        state.viewYear--;
+      } else if (state.viewMonth > 11) {
+        state.viewMonth = 0;
+        state.viewYear++;
+      }
+      const daysInNewMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+      if (state.selectedDay > daysInNewMonth) state.selectedDay = daysInNewMonth;
+      state.selectedYear = state.viewYear;
+      state.selectedMonth = state.viewMonth;
+
+      renderCalendar();
+      renderHistory();
+      updateDurationHint();
+
+      const gridEl = document.getElementById('calGrid');
+      if (gridEl) {
+        const dir = animateDir || (delta > 0 ? 'left' : 'right');
+        gridEl.classList.remove('slide-left', 'slide-right');
+        void gridEl.offsetWidth;
+        gridEl.classList.add(dir === 'left' ? 'slide-left' : 'slide-right');
+      }
+    }
+
+    function goToToday() {
+      const now = getNow();
+      const dir = (now.getFullYear() > state.viewYear ||
+        (now.getFullYear() === state.viewYear && now.getMonth() > state.viewMonth))
+        ? 'left'
+        : (now.getFullYear() < state.viewYear ||
+          (now.getFullYear() === state.viewYear && now.getMonth() < state.viewMonth))
+        ? 'right'
+        : '';
+
+      state.viewYear = now.getFullYear();
+      state.viewMonth = now.getMonth();
+      state.selectedYear = state.viewYear;
+      state.selectedMonth = state.viewMonth;
+      state.selectedDay = now.getDate();
+
+      renderCalendar();
+      renderHistory();
+      updateDurationHint();
+
+      if (dir) {
+        const gridEl = document.getElementById('calGrid');
+        if (gridEl) {
+          gridEl.classList.remove('slide-left', 'slide-right');
+          void gridEl.offsetWidth;
+          gridEl.classList.add(dir === 'left' ? 'slide-left' : 'slide-right');
+        }
+      }
+    }
+
+    function updateTodayButtonVisibility() {
+      const btn = document.getElementById('calTodayBtn');
+      if (!btn) return;
+      const now = getNow();
+      const isCurrent = state.viewYear === now.getFullYear() && state.viewMonth === now.getMonth();
+
+      btn.hidden = false;
+
+      if (isCurrent) {
+        btn.classList.add('current');
+        btn.disabled = false;
+        btn.setAttribute('aria-current', 'date');
+        btn.title = 'Вы уже на текущем месяце';
+      } else {
+        btn.classList.remove('current');
+        btn.disabled = false;
+        btn.removeAttribute('aria-current');
+        btn.title = 'Вернуться к текущему месяцу';
+      }
+    }
+
+    function renderCalendar() {
+      const { viewYear, viewMonth } = state;
+      document.getElementById('calMonthTitle').textContent = `${MONTHS_RU[viewMonth]} ${viewYear}`;
+      const gridEl = document.getElementById('calGrid');
+      const history = getHistory();
+      const shiftsByDate = {};
+
+      history.forEach((item) => {
+        if (!item || !item.date) return;
+        const pid = item.personId || 1;
+        if (!shiftsByDate[item.date]) shiftsByDate[item.date] = { 1: [], 2: [] };
+        shiftsByDate[item.date][pid].push(item.preset || 'day');
+      });
+
+      let startWeekday = new Date(viewYear, viewMonth, 1).getDay() - 1;
+      if (startWeekday < 0) startWeekday = 6;
+
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const now = getNow();
+      const todayStr = makeDateStr(now.getFullYear(), now.getMonth(), now.getDate());
+
+      const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const dayOfWeek = (todayDate.getDay() + 6) % 7;
+      const weekStart = new Date(todayDate);
+      weekStart.setDate(todayDate.getDate() - dayOfWeek);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekStart.getDate() + 6);
+
+      const existing = {};
+      gridEl.querySelectorAll('.cal-day[data-date]').forEach((el) => {
+        existing[el.dataset.date] = el;
+      });
+
+      const neededDates = new Set();
+      for (let d = 1; d <= daysInMonth; d++) {
+        neededDates.add(makeDateStr(viewYear, viewMonth, d));
+      }
+      Object.keys(existing).forEach((dateStr) => {
+        if (!neededDates.has(dateStr)) existing[dateStr].remove();
+      });
+
+      const frag = document.createDocumentFragment();
+
+      for (let i = 0; i < startWeekday; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-day empty';
+        frag.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = makeDateStr(viewYear, viewMonth, d);
+        const weekday = (startWeekday + d - 1) % 7;
+        const dayShifts = shiftsByDate[dateStr] || { 1: [], 2: [] };
+        const list1 = dayShifts[1];
+        const list2 = dayShifts[2];
+
+        const cellDate = new Date(viewYear, viewMonth, d);
+        const inCurrentWeek = cellDate >= weekStart && cellDate <= weekEnd;
+
+        let btn = existing[dateStr];
+        if (!btn) {
+          btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.date = dateStr;
+          btn.onclick = () => toggleDayShift(viewYear, viewMonth, d);
+        }
+
+        let cls = 'cal-day';
+        if (weekday >= 5) cls += ' weekend';
+        if (dateStr === todayStr) cls += ' today';
+        if (inCurrentWeek) cls += ' current-week';
+
+        const has1 = list1.length > 0;
+        const has2 = list2.length > 0;
+
+        if (has1 && has2) {
+          cls += ' both-shifts';
+          btn.style.setProperty('--c1', SHIFT_COLORS[`1-${list1[0]}`]);
+          btn.style.setProperty('--c2', SHIFT_COLORS[`2-${list2[0]}`]);
+        } else if (has1) {
+          cls += ` p1-${list1[0]}`;
+        } else if (has2) {
+          cls += ` p2-${list2[0]}`;
+        } else {
+          btn.style.removeProperty('--c1');
+          btn.style.removeProperty('--c2');
+        }
+
+        btn.className = cls;
+        btn.innerHTML = '';
+
+        const num = document.createElement('span');
+        num.textContent = String(d);
+        btn.appendChild(num);
+
+        if (has1 || has2) {
+          const dots = document.createElement('div');
+          dots.className = 'cal-dots';
+          list1.forEach(() => {
+            const dot = document.createElement('span');
+            dot.className = 'dot';
+            dots.appendChild(dot);
+          });
+          list2.forEach(() => {
+            const dot = document.createElement('span');
+            dot.className = 'dot';
+            dots.appendChild(dot);
+          });
+          btn.appendChild(dots);
+        }
+
+        frag.appendChild(btn);
+      }
+
+      gridEl.innerHTML = '';
+      gridEl.appendChild(frag);
+
+      const monthShifts = getMonthShifts();
+      const p1Count = monthShifts.filter((it) => (it.personId || 1) === 1).length;
+      const p2Count = monthShifts.filter((it) => (it.personId || 1) === 2).length;
+
+      document.getElementById('exportBtn').textContent = isIOS
+        ? `Добавить все смены в Календарь (${monthShifts.length} см.)`
+        : `Скачать оба календаря (${monthShifts.length} см.)`;
+      document.getElementById('exportP1Btn').textContent = `👨‍⚕️ ${PEOPLE[1].name} (${p1Count} см.)`;
+      document.getElementById('exportP2Btn').textContent = `👩‍⚕️ ${PEOPLE[2].name} (${p2Count} см.)`;
+
+      updateTodayButtonVisibility();
+    }
+
+    /* ---------- Тултип на дне ---------- */
+
+    function buildDayTooltipHtml(dateStr) {
+      const history = getHistory();
+      const items = history.filter((item) => item && item.date === dateStr);
+      if (!items.length) return '';
+
+      const rows = items.map((item) => {
+        const pid = item.personId || 1;
+        const personName = PEOPLE[pid].name;
+        const preset = getPresetConfig(pid, item.preset || 'day');
+        const parts = item.date.split('-').map(Number);
+        const interval = computeShiftIntervalForDate(
+          parts[0], parts[1] - 1, parts[2],
+          item.startTime, item.endTime,
+          item.preset || 'day'
+        );
+        const hours = formatHours(interval.durationMin);
+        const timeStr = `${item.startTime}–${item.endTime}`;
+        return `
+          <div class="tt-row">
+            <span class="tt-name">${escapeHtml(personName)}</span>
+            <span class="tt-type">${escapeHtml(preset.label)}</span>
+          </div>
+          <div class="tt-row">
+            <span class="tt-time">${escapeHtml(timeStr)}</span>
+            <span class="tt-type">${hours} ч</span>
+          </div>
+        `;
+      });
+
+      return rows.join('<div class="tt-sep"></div>');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showDayTooltip(target, dateStr) {
+      const tip = document.getElementById('dayTooltip');
+      if (!tip) return;
+      const html = buildDayTooltipHtml(dateStr);
+      if (!html) return;
+
+      tip.innerHTML = html;
+      tip.classList.add('open');
+
+      const rect = target.getBoundingClientRect();
+      const tipRect = tip.getBoundingClientRect();
+      const margin = 8;
+
+      let left = rect.left + rect.width / 2 - tipRect.width / 2;
+      let top = rect.top - tipRect.height - margin;
+
+      if (left < margin) left = margin;
+      if (left + tipRect.width > window.innerWidth - margin) {
+        left = window.innerWidth - tipRect.width - margin;
+      }
+      if (top < margin) {
+        top = rect.bottom + margin;
+      }
+
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+    }
+
+    function hideDayTooltip() {
+      const tip = document.getElementById('dayTooltip');
+      if (tip) tip.classList.remove('open');
+    }
+
+    function initDayTooltip() {
+      const grid = document.getElementById('calGrid');
+      if (!grid) return;
+
+      grid.addEventListener('mouseover', (e) => {
+        const cell = e.target.closest('.cal-day[data-date]');
+        if (!cell || cell.classList.contains('empty')) return;
+        showDayTooltip(cell, cell.dataset.date);
+      });
+
+      grid.addEventListener('mouseout', (e) => {
+        const cell = e.target.closest('.cal-day[data-date]');
+        if (!cell) return;
+        hideDayTooltip();
+      });
+
+      let pressTimer = null;
+      let pressedDate = null;
+
+      grid.addEventListener('touchstart', (e) => {
+        const cell = e.target.closest('.cal-day[data-date]');
+        if (!cell || cell.classList.contains('empty')) return;
+        pressedDate = cell.dataset.date;
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          showDayTooltip(cell, pressedDate);
+        }, 400);
+      }, { passive: true });
+
+      grid.addEventListener('touchend', () => {
+        clearTimeout(pressTimer);
+      }, { passive: true });
+
+      grid.addEventListener('touchmove', () => {
+        clearTimeout(pressTimer);
+      }, { passive: true });
+
+      document.addEventListener('touchstart', (e) => {
+        if (!e.target.closest('.cal-day[data-date]')) {
+          hideDayTooltip();
+        }
+      }, { passive: true });
+    }
+
+    /* ---------- Stats ---------- */
+
+    function renderMonthStats(monthShifts) {
+      const statsEl = document.getElementById('monthStats');
+
+      const totals = {
+        1: { count: 0, mins: 0, pay: 0, sanCount: 0, sanMins: 0 },
+        2: { count: 0, mins: 0, pay: 0 }
+      };
+
+      monthShifts.forEach((item) => {
+        const pid = item.personId === 2 ? 2 : 1;
+        const [y, m, d] = item.date.split('-').map(Number);
+        const interval = computeShiftIntervalForDate(
+          y, m - 1, d,
+          item.startTime, item.endTime,
+          item.preset || 'day'
+        );
+
+        totals[pid].count += 1;
+        totals[pid].mins += interval.durationMin;
+
+        if (pid === 1 && item.preset === 'san') {
+          totals[1].sanCount += 1;
+          totals[1].sanMins += interval.durationMin;
+          totals[1].pay += state.rates.san;
+        } else {
+          const rate12 = pid === 1 ? state.rates.p1 : state.rates.p2;
+          totals[pid].pay += (interval.durationMin / 720) * rate12;
+        }
+      });
+
+      statsEl.innerHTML = '';
+      [1, 2].forEach((pid) => {
+        const card = document.createElement('div');
+        card.className = 'stat-card' + (pid === 2 ? ' p2' : '');
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'stat-name';
+        nameEl.textContent = `${PEOPLE[pid].name} (${MONTHS_RU[state.viewMonth].toLowerCase()})`;
+
+        const valEl = document.createElement('div');
+        valEl.className = 'stat-val';
+        valEl.textContent = `${formatHours(totals[pid].mins)} ч · ${totals[pid].count} см.`;
+
+        const payEl = document.createElement('div');
+        payEl.className = 'stat-pay';
+        payEl.textContent = `≈ ${Math.round(totals[pid].pay * 100) / 100} BYN`;
+
+        card.append(nameEl, valEl, payEl);
+
+        if (pid === 1 && totals[1].sanCount > 0) {
+          const sanEl = document.createElement('div');
+          sanEl.className = 'stat-san';
+          const sanPay = Math.round(totals[1].sanCount * state.rates.san * 100) / 100;
+          sanEl.textContent = `🚁 Сан. авиация: ${formatHours(totals[1].sanMins)} ч (${sanPay} BYN)`;
+          card.appendChild(sanEl);
+        }
+
+        statsEl.appendChild(card);
+      });
+    }
+
+    /* ---------- History ---------- */
+
+    function renderHistory() {
+      const listEl = document.getElementById('historyList');
+      const monthShifts = getMonthShifts();
+      renderMonthStats(monthShifts);
+
+      listEl.innerHTML = '';
+      if (!monthShifts.length) {
+        const emptyEl = document.createElement('div');
+        emptyEl.className = 'history-empty';
+        emptyEl.textContent = `За ${MONTHS_RU[state.viewMonth]} смен пока нет`;
+        listEl.appendChild(emptyEl);
+        return;
+      }
+
+      monthShifts.forEach((item) => {
+        const pid = item.personId || 1;
+        const row = document.createElement('div');
+        row.className = `history-item p${pid}-${item.preset || 'day'}`;
+
+        const info = document.createElement('div');
+        const main = document.createElement('div');
+        main.className = 'history-title';
+        main.textContent = item.title;
+
+        const meta = document.createElement('div');
+        meta.className = 'history-meta';
+        meta.textContent = `${item.date} · ${item.startTime}–${item.endTime}`;
+        info.append(main, meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'history-actions';
+
+        const link = document.createElement('a');
+        link.className = 'reopen-link';
+        link.href = item.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = '+ Google';
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'del-item-btn';
+        delBtn.title = 'Удалить запись';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => deleteHistoryItem(item.date, pid);
+
+        actions.append(link, delBtn);
+        row.append(info, actions);
+        listEl.appendChild(row);
+      });
+    }
+
+    /* ---------- ICS export ---------- */
+
+    function escapeIcsText(str) {
+      const bs = String.fromCharCode(92);
+      const nl = String.fromCharCode(10);
+      const cr = String.fromCharCode(13);
+      return String(str || '')
+        .split(bs).join(bs + bs)
+        .split(';').join(bs + ';')
+        .split(',').join(bs + ',')
+        .split(cr).join('')
+        .split(nl).join(bs + 'n');
+    }
+
+    function buildIcsContent(shiftsList, calTitle) {
+      const stamp = `${formatGoogleDateLocal(getNow())}Z`;
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Shift Planner//ME//RU',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        `X-WR-CALNAME:${escapeIcsText(calTitle)}`
+      ];
+
+      shiftsList.forEach((item) => {
+        const [y, m, d] = item.date.split('-').map(Number);
+        const interval = computeShiftIntervalForDate(
+          y, m - 1, d,
+          item.startTime, item.endTime,
+          item.preset || 'day'
+        );
+
+        const uid = `shift-${item.date}-p${item.personId || 1}-${item.preset || 'day'}@shiftplanner.local`;
+
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:${uid}`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART;TZID=Europe/Minsk:${formatGoogleDateLocal(interval.startDate)}`,
+          `DTEND;TZID=Europe/Minsk:${formatGoogleDateLocal(interval.endDate)}`,
+          `SUMMARY:${escapeIcsText(item.title)}`,
+          'END:VEVENT'
+        );
+      });
+
+      lines.push('END:VCALENDAR');
+      return lines.join('\r\n');
+    }
+
+    async function downloadIcsFile(shiftsList, filename, calTitle) {
+      const icsContent = buildIcsContent(shiftsList, calTitle);
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+
+      if (isIOS && typeof navigator.share === 'function' && typeof File === 'function') {
+        try {
+          const file = new File([blob], filename, { type: 'text/calendar' });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: calTitle });
+            return;
+          }
+        } catch (error) {
+          if (error && error.name === 'AbortError') return;
+        }
+      }
+
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = filename;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+    }
+
+    function exportPersonMonth(personId) {
+      const shifts = getMonthShifts().filter((it) => (it.personId || 1) === personId);
+      if (!shifts.length) {
+        openConfirmModal(
+          `У сотрудника «${PEOPLE[personId].name}» за ${MONTHS_RU[state.viewMonth]} ${state.viewYear} смен пока нет.`,
+          () => {}
+        );
+        return;
+      }
+      const slug = personId === 1 ? 'ivan' : 'ksenia';
+      const filename = `${slug}-${state.viewYear}-${pad2(state.viewMonth + 1)}.ics`;
+      downloadIcsFile(shifts, filename, `${PEOPLE[personId].name} — Смены`);
+    }
+
+    function exportMonthToGoogle() {
+      const monthShifts = getMonthShifts();
+      if (!monthShifts.length) {
+        openConfirmModal(
+          `За ${MONTHS_RU[state.viewMonth]} ${state.viewYear} пока не проставлено ни одной смены. Нажмите на нужные числа в календаре.`,
+          () => {}
+        );
+        return;
+      }
+
+      const ym = `${state.viewYear}-${pad2(state.viewMonth + 1)}`;
+
+      if (isIOS) {
+        downloadIcsFile(
+          monthShifts,
+          `shifts-${ym}.ics`,
+          `${PEOPLE[1].name} и ${PEOPLE[2].name} — Смены`
+        );
+        return;
+      }
+
+      const p1Shifts = monthShifts.filter((it) => (it.personId || 1) === 1);
+      const p2Shifts = monthShifts.filter((it) => (it.personId || 1) === 2);
+
+      if (p1Shifts.length) {
+        downloadIcsFile(p1Shifts, `ivan-${ym}.ics`, `${PEOPLE[1].name} — Смены`);
+      }
+      if (p2Shifts.length) {
+        setTimeout(() => {
+          downloadIcsFile(p2Shifts, `ksenia-${ym}.ics`, `${PEOPLE[2].name} — Смены`);
+        }, p1Shifts.length ? 300 : 0);
+      }
+
+      setTimeout(() => {
+        window.open(['https://', 'calendar.', 'google.com', '/calendar/u/0/r/settings/export'].join(''), '_blank', 'noopener,noreferrer');
+      }, EXPORT_OPEN_DELAY_MS);
+    }
+
+    /* ---------- Theme ---------- */
+
+    const THEME_CYCLE = ['auto', 'light', 'dark'];
+    const THEME_LABELS = {
+      auto: '🌓 Авто',
+      light: '☀️ Светлая',
+      dark: '🌙 Тёмная'
+    };
+
+    let currentThemeMode = 'auto';
+
+    const systemLightQuery = window.matchMedia
+      ? window.matchMedia('(prefers-color-scheme: light)')
+      : null;
+
+    function resolveIsLight(mode) {
+      if (mode === 'light') return true;
+      if (mode === 'dark') return false;
+      return systemLightQuery ? systemLightQuery.matches : false;
+    }
+
+    function applyTheme(mode) {
+      if (!THEME_LABELS[mode]) mode = 'auto';
+      currentThemeMode = mode;
+      const isLight = resolveIsLight(mode);
+      document.body.classList.toggle('light', isLight);
+      document.getElementById('themeBtn').textContent = THEME_LABELS[mode];
+      const metaTheme = document.getElementById('themeColorMeta');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', isLight ? '#ffffff' : '#11141d');
+      }
+    }
+
+    function toggleTheme() {
+      const idx = THEME_CYCLE.indexOf(currentThemeMode);
+      const next = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
+      writeStorage(STORAGE_KEYS.theme, next);
+      applyTheme(next);
+    }
+
+    if (systemLightQuery) {
+      const handler = () => {
+        if (currentThemeMode === 'auto') applyTheme('auto');
+      };
+      if (typeof systemLightQuery.addEventListener === 'function') {
+        systemLightQuery.addEventListener('change', handler);
+      } else if (typeof systemLightQuery.addListener === 'function') {
+        systemLightQuery.addListener(handler);
+      }
+    }
+
+    /* ---------- Swipe ---------- */
+
+    function initCalendarSwipe() {
+      const box = document.getElementById('calendarBox');
+      if (!box) return;
+
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      const THRESHOLD_X = 40;
+      const MAX_Y_RATIO = 0.75;
+
+      box.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        const t = e.touches[0];
+        startX = t.clientX;
+        startY = t.clientY;
+        tracking = true;
+      }, { passive: true });
+
+      box.addEventListener('touchend', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const t = e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        if (Math.abs(dx) < THRESHOLD_X) return;
+        if (Math.abs(dy) > Math.abs(dx) * MAX_Y_RATIO) return;
+        if (dx < 0) {
+          changeMonth(1, 'left');
+        } else {
+          changeMonth(-1, 'right');
+        }
+      }, { passive: true });
+
+      box.addEventListener('touchcancel', () => {
+        tracking = false;
+      }, { passive: true });
+    }
+
+    /* ---------- PWA: service worker ---------- */
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    /* ---------- Init ---------- */
+
+    function initApp() {
+      loadRates();
+      applyTheme(readStorage(STORAGE_KEYS.theme, 'auto'));
+
+      // По умолчанию активен Иван, day.
+      selectPerson(1);
+      applyPreset('day');
+      initCalendarSwipe();
+      initDayTooltip();
+      renderHistory();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

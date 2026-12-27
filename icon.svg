@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Синяя половина (Иван) -->
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#3b82f6"/>
+    </linearGradient>
+    <!-- Розовая половина (Ксения) -->
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#db2777"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+    <!-- Карточка календаря -->
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <!-- Клип под скруглённый квадрат -->
+    <clipPath id="roundClip">
+      <rect width="512" height="512" rx="112"/>
+    </clipPath>
+  </defs>
+
+  <!-- Основа: две диагональные половины -->
+  <g clip-path="url(#roundClip)">
+    <rect width="512" height="512" fill="url(#blue)"/>
+    <polygon points="512,0 512,512 0,512" fill="url(#pink)"/>
+  </g>
+
+  <!-- Календарь -->
+  <g>
+    <!-- верхняя тёмная полоса -->
+    <rect x="108" y="132" width="296" height="72" rx="40" fill="#1e293b"/>
+    <rect x="108" y="172" width="296" height="36" fill="#1e293b"/>
+
+    <!-- белая часть -->
+    <rect x="108" y="204" width="296" height="200" rx="0" fill="url(#card)"/>
+    <rect x="108" y="364" width="296" height="40" rx="40" fill="url(#card)"/>
+    <rect x="108" y="364" width="296" height="40" fill="url(#card)"/>
+
+    <!-- кольца -->
+    <rect x="176" y="98" width="28" height="72" rx="14" fill="#f8fafc"/>
+    <rect x="308" y="98" width="28" height="72" rx="14" fill="#f8fafc"/>
+
+    <!-- сетка дней: 3 сверху, 2 снизу -->
+    <g fill="#94a3b8">
+      <rect x="148" y="232" width="40" height="40" rx="10"/>
+      <rect x="236" y="232" width="40" height="40" rx="10"/>
+      <rect x="324" y="232" width="40" height="40" rx="10"/>
+      <rect x="148" y="302" width="40" height="40" rx="10"/>
+    </g>
+    <rect x="236" y="302" width="40" height="40" rx="10" fill="#3b82f6"/>
+    <rect x="324" y="302" width="40" height="40" rx="10" fill="#ec4899"/>
+  </g>
+</svg>
