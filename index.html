@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Наш график">
   <meta name="theme-color" content="#090b10" id="themeColorMeta">
-  <title>Наш график — ME_0.8.6</title>
+  <title>Наш график — ME_0.1.2</title>
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <style>
@@ -129,7 +129,63 @@
       font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);
     }
 
-    /* ---------- Сотрудники (фиксированные) ---------- */
+    .cal-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .cal-section-head .section-label { margin: 0; }
+
+    .cal-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .delete-mode-btn,
+    .clear-month-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      border-radius: 999px; min-height: 26px;
+      padding: 3px 9px; font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+      cursor: pointer; white-space: nowrap; transition: all 0.18s ease;
+      box-shadow: var(--shadow-card);
+    }
+    .delete-mode-btn .dm-icon,
+    .clear-month-btn .cm-icon { font-size: 10px; line-height: 1; opacity: 0.85; }
+
+    /* Удаление смен: тёмная контурная, при активации — красная */
+    .delete-mode-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .delete-mode-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); color: var(--text-primary); }
+    .delete-mode-btn:active { transform: scale(0.94); }
+    .delete-mode-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-blue-glow); }
+    .delete-mode-btn.active {
+      border-color: var(--weekend);
+      color: var(--weekend);
+      background: rgba(248, 113, 113, 0.14);
+      box-shadow: 0 0 0 1px var(--weekend);
+    }
+
+    /* Очистить весь месяц: визуально опасная — красноватый фон/рамка */
+    .clear-month-btn {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: var(--weekend);
+    }
+    .clear-month-btn:hover { background: rgba(248, 113, 113, 0.2); border-color: var(--weekend); }
+    .clear-month-btn:active { transform: scale(0.94); background: rgba(248, 113, 113, 0.28); }
+    .clear-month-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.35); }
+
+    /* ---------- Сотрудники ---------- */
 
     .person-grid {
       display: grid;
@@ -144,10 +200,11 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
       color: var(--text-secondary); cursor: pointer; text-align: left;
       transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
-                  box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+                  box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
       box-shadow: var(--shadow-card); min-width: 0;
     }
     .person-card:active { transform: scale(0.98); }
+    .person-card.disabled { opacity: 0.45; pointer-events: none; }
 
     .person-avatar {
       width: 36px; height: 36px; border-radius: 10px;
@@ -204,7 +261,7 @@
       gap: 8px;
       cursor: pointer;
       transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
-                  box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+                  box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
       box-shadow: var(--shadow-card);
     }
     .preset-btn:active { transform: scale(0.97); }
@@ -214,6 +271,7 @@
       color: var(--text-primary);
       box-shadow: 0 0 0 1px var(--accent-blue), 0 4px 12px rgba(0, 0, 0, 0.15);
     }
+    .preset-btn.disabled { opacity: 0.45; pointer-events: none; }
     .preset-btn .preset-svg {
       width: 18px;
       height: 18px;
@@ -474,8 +532,9 @@
     .cal-day.p2-night { background: linear-gradient(145deg, #831843, #be185d) !important; border-color: transparent !important; color: #fff !important; }
     .cal-day.p2-full  { background: linear-gradient(145deg, #a21caf, #e879f9) !important; border-color: transparent !important; color: #fff !important; }
 
+    /* Две смены на дате — плавный градиент без резкой диагонали (без линий по краям) */
     .cal-day.both-shifts {
-      background: linear-gradient(135deg, var(--c1) 49%, rgba(255,255,255,0.35) 50%, var(--c2) 51%) !important;
+      background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 100%) !important;
       border-color: transparent !important; color: #fff !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
     }
 
@@ -492,6 +551,14 @@
     @keyframes dotPop {
       0% { transform: scale(0); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Режим удаления: сплошная яркая обводка через box-shadow (без outline, чтобы не было цветных линий по краям) */
+    .cal-day.delete-target.has-shifts {
+      box-shadow: inset 0 0 0 2px #ef4444, 0 0 0 1px rgba(239, 68, 68, 0.5);
+    }
+    .cal-day.delete-target.has-shifts:active {
+      box-shadow: inset 0 0 0 2px #dc2626, 0 0 0 1px rgba(220, 38, 38, 0.6);
     }
 
     /* ---------- Тултип на дне ---------- */
@@ -672,6 +739,7 @@
       .cal-day { font-size: 14px; }
       .main-btn { font-size: 14px; padding-left: 10px; padding-right: 10px; }
       .sub-export-btn { font-size: 12px; padding: 8px 5px; }
+      .delete-mode-btn, .clear-month-btn { font-size: 9px; padding: 2px 6px; min-height: 24px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -689,9 +757,38 @@
       <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌓 Авто</button>
     </div>
 
+    <div class="cal-section-head">
+      <span class="section-label">Календарь смен</span>
+      <div class="cal-head-actions">
+        <button type="button" class="delete-mode-btn" id="deleteModeBtn" onclick="toggleDeleteMode()" aria-pressed="false">
+          <span class="dm-icon" aria-hidden="true">🗑</span>
+          <span>Удаление смен</span>
+        </button>
+        <button type="button" class="clear-month-btn" id="clearMonthBtn" onclick="clearHistory()" title="Удалить все смены за этот месяц">
+          <span class="cm-icon" aria-hidden="true">⌫</span>
+          <span>Очистить весь месяц</span>
+        </button>
+      </div>
+    </div>
+    <div class="calendar-box" id="calendarBox">
+      <div class="cal-header">
+        <button type="button" class="cal-nav" onclick="changeMonth(-1)">‹</button>
+        <div class="cal-title" id="calMonthTitle"></div>
+        <div class="cal-header-actions">
+          <button type="button" class="cal-today-btn" id="calTodayBtn" onclick="goToToday()">Сегодня</button>
+          <button type="button" class="cal-nav" onclick="changeMonth(1)">›</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <noscript><p style="margin:10px 2px 2px;color:var(--text-secondary);font-size:13px;line-height:1.45">Для работы календаря и кнопок откройте этот файл в полноценном браузере. Встроенный просмотрщик iPhone показывает только статичную страницу и отключает сценарии.</p></noscript>
+    </div>
+
     <span class="section-label">Сотрудник</span>
     <div class="person-grid" id="personGrid">
-      <div class="person-card active" data-person="1" role="button" tabindex="0" onclick="selectPerson(1)" id="personCard1">
+      <div class="person-card" data-person="1" role="button" tabindex="0" onclick="selectPerson(1)" id="personCard1">
         <div class="person-avatar" id="personAvatar1">👨‍⚕️</div>
         <div class="person-info">
           <div class="person-title">Иван</div>
@@ -711,7 +808,7 @@
     <span class="section-label">Тип смены</span>
     <div class="preset-grid" id="presetGrid">
       <div class="preset-slot" data-type="day">
-        <button type="button" class="preset-btn active" data-type="day" onclick="applyPreset('day')">
+        <button type="button" class="preset-btn" data-type="day" onclick="applyPreset('day')">
           <span class="preset-svg" aria-hidden="true">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           </span>
@@ -765,23 +862,6 @@
     </div>
     <div class="hint" id="durationHint">⏱ Длительность: 12 ч (в пределах одних суток)</div>
 
-    <span class="section-label">Календарь смен</span>
-    <div class="calendar-box" id="calendarBox">
-      <div class="cal-header">
-        <button type="button" class="cal-nav" onclick="changeMonth(-1)">‹</button>
-        <div class="cal-title" id="calMonthTitle"></div>
-        <div class="cal-header-actions">
-          <button type="button" class="cal-today-btn" id="calTodayBtn" onclick="goToToday()">Сегодня</button>
-          <button type="button" class="cal-nav" onclick="changeMonth(1)">›</button>
-        </div>
-      </div>
-      <div class="cal-weekdays">
-        <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
-      </div>
-      <div class="cal-grid" id="calGrid"></div>
-      <noscript><p style="margin:10px 2px 2px;color:var(--text-secondary);font-size:13px;line-height:1.45">Для работы календаря и кнопок откройте этот файл в полноценном браузере. Встроенный просмотрщик iPhone показывает только статичную страницу и отключает сценарии.</p></noscript>
-    </div>
-
     <button type="button" class="main-btn" id="exportBtn" onclick="exportMonthToGoogle()">Добавить весь месяц в Календарь (.ics)</button>
     <div class="person-export-row">
       <button type="button" class="sub-export-btn" id="exportP1Btn" onclick="exportPersonMonth(1)">👨‍⚕️ Иван (.ics)</button>
@@ -791,10 +871,6 @@
     <div class="history">
       <div class="history-header">
         <h3>Сводка и история</h3>
-        <button type="button" class="clear-btn" onclick="clearHistory()" title="Удалить все смены за этот месяц">
-          <span class="clear-icon" aria-hidden="true">🗑</span>
-          <span>Очистить месяц</span>
-        </button>
       </div>
 
       <details class="rates-details">
@@ -820,7 +896,7 @@
     </div>
 
     <div class="app-footer">
-      О версии · <strong>ME_0.8.6</strong> · 2026-12-27<br>
+      О версии · <strong>ME_0.1.2</strong> · <span id="footerDate"></span><br>
       Создатель: <strong>navip49</strong> · <a href="mailto:navip49@gmail.com">navip49@gmail.com</a>
     </div>
   </div>
@@ -866,7 +942,6 @@
       'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
     ];
 
-    // Синяя палитра для Ивана (id=1), розовая для Ксении (id=2).
     const SHIFT_COLORS = {
       '1-day': '#3b82f6',
       '1-night': '#3730a3',
@@ -882,7 +957,6 @@
       2: { name: 'Ксения' }
     };
 
-    // У Ивана 4 типа смен, у Ксении — 3.
     const PRESETS_BY_PERSON = {
       1: {
         day: { label: 'Дневная смена', start: '09:00', end: '21:00', is24h: false },
@@ -901,8 +975,9 @@
 
     const initNow = getNow();
     const state = {
-      currentPerson: 1,
-      currentPreset: 'day',
+      currentPerson: null,
+      currentPreset: null,
+      deleteMode: false,
       selectedYear: initNow.getFullYear(),
       selectedMonth: initNow.getMonth(),
       selectedDay: initNow.getDate(),
@@ -920,6 +995,10 @@
     const makeDateStr = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
     const getMonthPrefix = (y, m) => `${y}-${pad2(m + 1)}-`;
     const formatHours = (mins) => Math.round((mins / 60) * 10) / 10;
+
+    function formatFooterDate(date) {
+      return `${pad2(date.getDate())}.${pad2(date.getMonth() + 1)}.${date.getFullYear()}`;
+    }
 
     /* ---------- Storage ---------- */
 
@@ -1037,6 +1116,9 @@
       if ((presetType === 'full' || presetType === 'san') && sMin === eMin) {
         dur = 1440;
         mode = '24h';
+      } else if (sMin === eMin) {
+        dur = 0;
+        mode = 'zero';
       } else if (dur <= 0) {
         dur += 1440;
         mode = 'overnight';
@@ -1070,7 +1152,7 @@
         y, m, d,
         getStartTimeValue() || '08:00',
         getEndTimeValue() || '20:00',
-        state.currentPreset
+        state.currentPreset || 'day'
       );
     }
 
@@ -1213,48 +1295,101 @@
 
     /* ---------- People & presets ---------- */
 
-    function selectPerson(id) {
-      state.currentPerson = id === 2 ? 2 : 1;
+    function updateControlsDisabledState() {
+      const disabled = state.deleteMode;
       document.querySelectorAll('.person-card').forEach((card) => {
-        card.classList.toggle('active', Number(card.dataset.person) === state.currentPerson);
+        card.classList.toggle('disabled', disabled);
+      });
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.classList.toggle('disabled', disabled);
+      });
+    }
+
+    function toggleDeleteMode() {
+      state.deleteMode = !state.deleteMode;
+
+      const btn = document.getElementById('deleteModeBtn');
+      btn.classList.toggle('active', state.deleteMode);
+      btn.setAttribute('aria-pressed', state.deleteMode ? 'true' : 'false');
+
+      if (state.deleteMode) {
+        state.currentPerson = null;
+        state.currentPreset = null;
+        document.querySelectorAll('.person-card').forEach((card) => {
+          card.classList.remove('active');
+          card.setAttribute('aria-pressed', 'false');
+        });
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.classList.remove('active');
+          btn.setAttribute('aria-pressed', 'false');
+        });
+        const sanSlot = document.getElementById('sanPresetSlot');
+        if (sanSlot) sanSlot.hidden = false;
+        updateDurationHint();
+      }
+
+      updateControlsDisabledState();
+      renderCalendar();
+    }
+
+    function selectPerson(id) {
+      if (state.deleteMode) return;
+      const next = id === 2 ? 2 : 1;
+      state.currentPerson = state.currentPerson === next ? null : next;
+
+      document.querySelectorAll('.person-card').forEach((card) => {
+        const isActive = Number(card.dataset.person) === state.currentPerson;
+        card.classList.toggle('active', isActive);
+        card.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
 
-      // У Ксении нет сан. авиации.
       const sanSlot = document.getElementById('sanPresetSlot');
       const isIvan = state.currentPerson === 1;
       if (sanSlot) sanSlot.hidden = !isIvan;
 
-      // Если у Ксении был выбран san — сбрасываем на day.
-      if (!isIvan && state.currentPreset === 'san') {
-        state.currentPreset = 'day';
+      if (!state.currentPerson || (!isIvan && state.currentPreset === 'san')) {
+        state.currentPreset = null;
       }
+
       document.querySelectorAll('.preset-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.type === state.currentPreset);
+        const isActive = btn.dataset.type === state.currentPreset;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
 
-      const times = getEffectiveTimes(state.currentPerson, state.currentPreset);
-      setStartTimeValue(times.start);
-      setEndTimeValue(times.end);
+      if (state.currentPerson && state.currentPreset) {
+        const times = getEffectiveTimes(state.currentPerson, state.currentPreset);
+        setStartTimeValue(times.start);
+        setEndTimeValue(times.end);
+      }
       updateDurationHint();
       renderCalendar();
     }
 
     function applyPreset(type) {
-      const allowed = getPersonPresetTypes(state.currentPerson);
+      if (state.deleteMode) return;
+      const allowed = state.currentPerson ? getPersonPresetTypes(state.currentPerson) : ['day', 'night', 'full', 'san'];
       if (!allowed.includes(type)) {
         type = 'day';
       }
-      state.currentPreset = type;
+      state.currentPreset = state.currentPreset === type ? null : type;
+
       document.querySelectorAll('.preset-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.type === type);
+        const isActive = btn.dataset.type === state.currentPreset;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
-      const times = getEffectiveTimes(state.currentPerson, type);
-      setStartTimeValue(times.start);
-      setEndTimeValue(times.end);
+
+      if (state.currentPerson && state.currentPreset) {
+        const times = getEffectiveTimes(state.currentPerson, state.currentPreset);
+        setStartTimeValue(times.start);
+        setEndTimeValue(times.end);
+      }
       updateDurationHint();
     }
 
     function onTimeInput() {
+      if (!state.currentPerson || !state.currentPreset) return;
       const start = getStartTimeValue() || '00:00';
       const end = getEndTimeValue() || '00:00';
       rememberCustomTimes(state.currentPerson, state.currentPreset, start, end);
@@ -1262,6 +1397,14 @@
     }
 
     function updateDurationHint() {
+      if (state.deleteMode) {
+        document.getElementById('durationHint').textContent = '🗑 Режим удаления: нажмите на дату в календаре, чтобы удалить смену';
+        return;
+      }
+      if (!state.currentPerson || !state.currentPreset) {
+        document.getElementById('durationHint').textContent = '⏱ Выберите сотрудника и тип смены, чтобы задать время';
+        return;
+      }
       const info = computeCurrentShiftInterval();
       const hours = formatHours(info.durationMin);
       const suffix =
@@ -1269,6 +1412,8 @@
           ? '(суточная смена, до следующего дня)'
           : info.mode === 'overnight'
           ? '(с переходом на следующие сутки)'
+          : info.mode === 'zero'
+          ? '(начало и конец совпадают — 0 ч)'
           : '(в пределах одних суток)';
       document.getElementById('durationHint').textContent = `⏱ Длительность: ${hours} ч ${suffix}`;
     }
@@ -1285,12 +1430,100 @@
       return ['https://', 'calendar.', 'google.com', '/calendar/render?'].join('') + params.toString();
     }
 
+    function deleteShiftOnDate(dateStr, personId, presetType) {
+      const history = getHistory();
+      const idx = history.findIndex(
+        (item) =>
+          item &&
+          item.date === dateStr &&
+          (item.personId || 1) === personId &&
+          (item.preset || 'day') === presetType
+      );
+      if (idx === -1) return;
+      history.splice(idx, 1);
+      saveHistory(history);
+      renderCalendar();
+      renderHistory();
+    }
+
+    function showEmptyDateTooltip(cell) {
+      const tip = document.getElementById('dayTooltip');
+      tip.innerHTML = '<div class="tt-row"><span class="tt-type">На эту дату смен нет</span></div>';
+      tip.classList.add('open');
+      const rect = cell.getBoundingClientRect();
+      const tipRect = tip.getBoundingClientRect();
+      let left = rect.left + rect.width / 2 - tipRect.width / 2;
+      let top = rect.top - tipRect.height - 8;
+      if (left < 8) left = 8;
+      if (left + tipRect.width > window.innerWidth - 8) left = window.innerWidth - tipRect.width - 8;
+      if (top < 8) top = rect.bottom + 8;
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+      clearTimeout(showDayTooltip._timer);
+      showDayTooltip._timer = setTimeout(hideDayTooltip, 1500);
+    }
+
+    function handleDeleteClick(e, y, m, d) {
+      const dateStr = makeDateStr(y, m, d);
+      const cell = e.currentTarget;
+      const history = getHistory().filter((item) => item && item.date === dateStr);
+      if (!history.length) {
+        showEmptyDateTooltip(cell);
+        return;
+      }
+
+      if (history.length === 1) {
+        const item = history[0];
+        deleteShiftOnDate(dateStr, item.personId || 1, item.preset || 'day');
+        return;
+      }
+
+      const rect = cell.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width;
+      const relY = (e.clientY - rect.top) / rect.height;
+
+      const sorted = history.slice().sort((a, b) => (a.personId || 1) - (b.personId || 1));
+      const hasBothPersons = sorted.some((it) => (it.personId || 1) === 1) && sorted.some((it) => (it.personId || 1) === 2);
+
+      let target;
+      if (hasBothPersons) {
+        const isLeftTopHalf = relY < (1 - relX);
+        target = sorted.find((it) => (it.personId || 1) === (isLeftTopHalf ? 1 : 2));
+      } else {
+        target = relX < 0.5 ? sorted[0] : sorted[sorted.length - 1];
+      }
+
+      if (target) {
+        deleteShiftOnDate(dateStr, target.personId || 1, target.preset || 'day');
+      }
+    }
+
     function toggleDayShift(y, m, d) {
       state.selectedYear = y;
       state.selectedMonth = m;
       state.selectedDay = d;
 
       const dateStr = makeDateStr(y, m, d);
+
+      if (state.deleteMode) {
+        return;
+      }
+
+      if (!state.currentPerson || !state.currentPreset) {
+        const cell = document.querySelector(`.cal-day[data-date="${dateStr}"]`);
+        if (cell) {
+          const html = buildDayTooltipHtml(dateStr);
+          if (html) {
+            showDayTooltip(cell, dateStr);
+            clearTimeout(showDayTooltip._timer);
+            showDayTooltip._timer = setTimeout(hideDayTooltip, 2500);
+          } else {
+            showEmptyDateTooltip(cell);
+          }
+        }
+        return;
+      }
+
       const history = getHistory();
       const pid = state.currentPerson;
 
@@ -1478,19 +1711,6 @@
       const weekEnd = new Date(weekStart);
       weekEnd.setDate(weekStart.getDate() + 6);
 
-      const existing = {};
-      gridEl.querySelectorAll('.cal-day[data-date]').forEach((el) => {
-        existing[el.dataset.date] = el;
-      });
-
-      const neededDates = new Set();
-      for (let d = 1; d <= daysInMonth; d++) {
-        neededDates.add(makeDateStr(viewYear, viewMonth, d));
-      }
-      Object.keys(existing).forEach((dateStr) => {
-        if (!neededDates.has(dateStr)) existing[dateStr].remove();
-      });
-
       const frag = document.createDocumentFragment();
 
       for (let i = 0; i < startWeekday; i++) {
@@ -1509,11 +1729,12 @@
         const cellDate = new Date(viewYear, viewMonth, d);
         const inCurrentWeek = cellDate >= weekStart && cellDate <= weekEnd;
 
-        let btn = existing[dateStr];
-        if (!btn) {
-          btn = document.createElement('button');
-          btn.type = 'button';
-          btn.dataset.date = dateStr;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.date = dateStr;
+        if (state.deleteMode) {
+          btn.onclick = (e) => handleDeleteClick(e, viewYear, viewMonth, d);
+        } else {
           btn.onclick = () => toggleDayShift(viewYear, viewMonth, d);
         }
 
@@ -1533,13 +1754,14 @@
           cls += ` p1-${list1[0]}`;
         } else if (has2) {
           cls += ` p2-${list2[0]}`;
-        } else {
-          btn.style.removeProperty('--c1');
-          btn.style.removeProperty('--c2');
+        }
+
+        if (state.deleteMode) {
+          cls += ' delete-target';
+          if (has1 || has2) cls += ' has-shifts';
         }
 
         btn.className = cls;
-        btn.innerHTML = '';
 
         const num = document.createElement('span');
         num.textContent = String(d);
@@ -1662,6 +1884,8 @@
       grid.addEventListener('mouseover', (e) => {
         const cell = e.target.closest('.cal-day[data-date]');
         if (!cell || cell.classList.contains('empty')) return;
+        if (state.deleteMode) return;
+        if (state.currentPerson && state.currentPreset) return;
         showDayTooltip(cell, cell.dataset.date);
       });
 
@@ -1677,6 +1901,8 @@
       grid.addEventListener('touchstart', (e) => {
         const cell = e.target.closest('.cal-day[data-date]');
         if (!cell || cell.classList.contains('empty')) return;
+        if (state.deleteMode) return;
+        if (state.currentPerson && state.currentPreset) return;
         pressedDate = cell.dataset.date;
         clearTimeout(pressTimer);
         pressTimer = setTimeout(() => {
@@ -2053,12 +2279,29 @@
       loadRates();
       applyTheme(readStorage(STORAGE_KEYS.theme, 'auto'));
 
-      // По умолчанию активен Иван, day.
-      selectPerson(1);
-      applyPreset('day');
+      const fd = document.getElementById('footerDate');
+      if (fd) fd.textContent = formatFooterDate(getNow());
+
+      state.currentPerson = null;
+      state.currentPreset = null;
+      state.deleteMode = false;
+      document.querySelectorAll('.person-card').forEach((card) => {
+        card.classList.remove('active');
+        card.setAttribute('aria-pressed', 'false');
+      });
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-pressed', 'false');
+      });
+      const sanSlot = document.getElementById('sanPresetSlot');
+      if (sanSlot) sanSlot.hidden = false;
+
+      updateControlsDisabledState();
+      updateDurationHint();
+      renderCalendar();
+      renderHistory();
       initCalendarSwipe();
       initDayTooltip();
-      renderHistory();
     }
 
     initApp();
