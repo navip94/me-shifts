@@ -1,10 +1,9 @@
-const CACHE_NAME = 'shift-planner-me-0.8.6';
+const CACHE_NAME = 'shift-planner-me-0.1.2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './apple-touch-icon.png',
-  './icon.svg',
   './icon-192.png',
   './icon-512.png'
 ];
